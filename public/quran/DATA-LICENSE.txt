@@ -1,0 +1,12 @@
+Quran data used in this app (files public/quran/*.json)
+
+- Arabic text (Uthmani script): The Noble Qur'an Encyclopedia, https://quranenc.com
+- English transliteration: Tanzil.net, https://tanzil.net/trans/en.transliteration
+- English translation: Umm Muhammad (Saheeh International), via Tanzil.net, https://tanzil.net/trans/en.sahih
+- Urdu translation: Abul A'la Maududi, via Tanzil.net, https://tanzil.net/trans/ur.maududi
+- Compiled into JSON by Risan Bagja Pradana, the "quran-json" project, https://github.com/risan/quran-json
+
+License of the compiled data: Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)
+https://creativecommons.org/licenses/by-sa/4.0/
+Keep this attribution, and keep the text unaltered. If you share the data files, share them under the same license.
+Tanzil's terms also ask that the text is not changed and that Tanzil.net is credited.

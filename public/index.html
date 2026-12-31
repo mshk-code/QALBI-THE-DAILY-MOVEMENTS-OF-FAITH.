@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QALBI : The Daily Movements of Faith</title>
+<meta name="description" content="Installable QALBI app with Full Quran Sharif, automatic Hijri date & Ramadan detection, 5 daily prayers, Digital Tasbeeh, Duas, and Personal Progress.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b7a5c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Mukta:wght@400;500;700&family=Noto+Nastaliq+Urdu:wght@400;700&display=swap">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8a42 42 0 1 0 30 64A34 34 0 0 1 62 8z" fill="#f2c14e"/><path d="M80 22l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff6dc"/></svg>
+    <div>QALBI<small>Daily Movements of Faith</small></div>
+  </div>
+  <div class="side-date" id="sideDate">Loading date…</div>
+  <nav id="nav"></nav>
+  <button id="installSide" class="p" style="display:none;width:100%;padding:9px 12px;font-size:14px" onclick="installApp()">📲 Install App</button>
+  <p class="mu quote">"Verily, in the remembrance of Allah do hearts find rest." (Quran 13:28)</p>
+</aside>
+<main class="content">
+<section class="sec" id="today">
+ <div class="card" id="datebar"></div>
+ <div id="lastten"></div>
+ <div class="card"><h2>Five Daily Prayers</h2><div id="prayers"></div></div>
+ <div class="card"><h2>Today's Tasbeeh</h2><div id="tasbeeh"></div></div>
+ <div class="card"><h2>Tasbeeh After Prayer</h2><p class="mu">Say SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 34 times (Sahih Muslim).</p></div>
+ <div class="card ramonly"><h2>Suhoor &amp; Iftar</h2><div class="row"><label>Suhoor ends <input type="time" id="sehri" style="width:auto"></label><label>Iftar <input type="time" id="iftar" style="width:auto"></label></div>
+  <label style="display:block;margin-top:14px"><input type="checkbox" id="fast"> I fasted today</label></div>
+</section>
+
+<section class="sec" id="quran">
+ <div class="card">
+  <h2>Full Quran Sharif</h2>
+  <p class="mu" id="qlast"></p>
+  <div class="row">
+    <button class="p" onclick="qCont()">Continue Reading</button>
+    <button id="qtimerBtn" onclick="qToggleTimer()">⏸ Pause Timer</button>
+    <button id="qdlBtn" onclick="qDownloadAll()">📥 Save All 114 Surahs Offline</button>
+  </div>
+  <div id="qdlProg" class="mu" style="margin-top:8px"></div>
+  <div id="qtime" class="mu" style="margin-top:12px"></div>
+ </div>
+ <div class="card">
+  <div class="row" style="gap:10px">
+    <input id="qsearch" placeholder="Search Surah (e.g. Yasin, Mulk, 36)..." style="flex:1;min-width:180px" oninput="qFilter(this.value)">
+    <select id="qsel" style="max-width:100%;flex:1;min-width:220px" onchange="qOpen(this.value,0)"></select>
+  </div>
+  <div class="row sp" style="margin-top:10px">
+    <div class="row" id="qopts" style="display:none">
+      <label><input type="checkbox" checked onchange="qOpt('tr',this.checked)"> Transliteration</label>
+      <label><input type="checkbox" checked onchange="qOpt('en',this.checked)"> English</label>
+      <label><input type="checkbox" checked onchange="qOpt('ur',this.checked)"> Urdu</label>
+    </div>
+    <span class="mu" id="qprog"></span>
+  </div>
+  <div id="qbody"></div>
+  <div id="qnav" class="row sp" style="margin-top:14px"></div>
+ </div>
+ <p class="mu" id="qnote">Loading Quran index from the internet…</p>
+</section>
+
+<section class="sec" id="tasb">
+ <div class="card"><h2>Digital Tasbeeh</h2>
+ <div class="row" style="margin-bottom:10px"><input id="tcin" placeholder="Type or speak the tasbeeh you want to recite..." maxlength="80" style="flex:1;min-width:150px" onkeydown="if(event.key=='Enter')tcSet()"><select id="tcvl" title="Voice language" style="width:auto"><option value="ar-SA">Arabic</option><option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="ur-PK">Urdu</option></select><button id="tcmic" onclick="tcMic()" title="Speak">🎤</button><button class="p" onclick="tcSet()">Set</button></div>
+ <div class="ar" id="tcar" style="text-align:center;min-height:2.6em"></div><div class="mu" id="tcnm" style="text-align:center"></div>
+ <div class="tally"><div class="in"><small>TALLY COUNTER</small><div class="lcd" id="tcl">0000</div><button class="gold" onclick="tcTap()" aria-label="Count"></button><small>COUNT</small><button class="rst" onclick="tcReset()">RESET</button></div></div><div class="pstr"></div></div>
+ <div class="card"><h2>Counter Settings</h2><label>Dhikr <select id="tcn" style="width:100%" onchange="S.tc.n=this.value;S.tc.c=0;save();tcShow()"></select></label>
+ <label style="display:block;margin-top:10px">Target per round <select id="tct" style="width:100%" onchange="S.tc.t=+this.value;save();tcShow()"><option value="33">33</option><option value="99">99</option><option value="100">100</option><option value="500">500</option><option value="1000">1000</option><option value="0">No target</option></select></label>
+ <div class="bar" style="margin-top:14px"><i id="tcb"></i></div><p id="tcs" class="mu"></p>
+ <p class="mu">Tap the gold button (or press the space bar). Your phone vibrates when you complete a round. Counts are saved automatically.</p></div>
+</section>
+
+<section class="sec" id="dua">
+  <div class="card"><h2>Today's Dua</h2><div id="dtoday"></div></div>
+ <div class="card ramonly"><h2>Dua of the Ashra</h2><p class="mu">Ramadan is often divided into three parts of ten days: Mercy, Forgiveness and Freedom from the Fire. Recite the dua of the current part. This is a popular practice; the hadith about it is considered weak by many scholars, but these duas are good to recite at any time.</p><div id="ashra" class="dg"></div></div>
+ <div class="card"><h2>All Duas</h2><div id="dall"></div></div>
+</section>
+
+<section class="sec" id="chal">
+ <div class="card notram"><h2>Ramadan Features</h2><p class="mu" id="ramnote"></p></div>
+ <div class="card ramonly"><h2>30-Day Tasbeeh Challenge</h2><div id="ctoday"></div></div>
+ <div class="card"><h2>Sadaqah &amp; Good Deeds</h2><div id="good"></div></div>
+</section>
+
+<section class="sec" id="prog">
+ <div class="card"><h2>My Progress</h2><p class="mu">This is your personal progress only. There is no competition or leaderboard.</p><div id="plist"></div><div class="bar"><i id="pbar"></i></div><p class="mu" id="ptxt"></p></div>
+ <div class="card"><h2>Previous Days</h2><div id="hist" class="mu"></div></div>
+</section>
+
+<section class="sec" id="jour">
+ <div class="card"><h2>⭐ Favourite Duas: Daily Reading</h2><p class="mu" id="favsum"></p><div class="bar"><i id="favbar"></i></div><div id="favlist" class="dg" style="margin-top:14px"></div></div>
+ <div class="card"><h2>Save a Dua</h2><p class="mu">Saw a dua on social media or learned it from someone? Save it here and read it every day.</p>
+ <input id="pdt" placeholder="Title (e.g. Dua for exams)" maxlength="80">
+ <textarea id="pda" rows="3" maxlength="1000" placeholder="Dua in Arabic (optional)" style="margin-top:6px;direction:rtl;font:22px Amiri,serif"></textarea>
+ <textarea id="pdm" rows="3" maxlength="1000" placeholder="Pronunciation, meaning or notes (optional)" style="margin-top:6px"></textarea>
+ <input id="pds" placeholder="Where you saw it, e.g. Instagram @page (optional)" maxlength="80" style="margin-top:6px">
+ <label style="display:block;margin:10px 0"><input type="checkbox" id="pdf"> Add to favourites (daily reading)</label>
+ <button class="p" onclick="pdAdd()">Save Dua</button></div>
+ <div class="card"><h2>My Personal Duas</h2><div id="pdlist" class="dg"></div></div>
+ <div class="card"><h2>Ask Allah: My Dua Journal</h2><p class="mu">This diary is saved only in this device's browser. It is not sent to any server.</p>
+ <input id="jt" placeholder="Title (e.g. For my parents)"><textarea id="jb" rows="4" placeholder="Write your dua here..." style="margin-top:6px"></textarea>
+ <button class="p" style="margin-top:6px" onclick="jAdd()">Save</button></div><div id="jlist"></div>
+</section>
+
+<section class="sec" id="set">
+ <div class="card"><h2>Settings &amp; Islamic Calendar</h2>
+ <p class="mu">Enter the prayer times for your city (from your local mosque or timetable).</p><div id="ptimes"></div>
+ <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
+ <label style="display:block;margin-bottom:8px">Moon-sighting Hijri adjustment
+  <select id="hoff" style="margin-left:8px">
+   <option value="-2">-2 days</option>
+   <option value="-1">-1 day</option>
+   <option value="0">0 (Automatic)</option>
+   <option value="1">+1 day</option>
+   <option value="2">+2 days</option>
+  </select>
+ </label>
+ <label style="display:block;margin-bottom:8px"><input type="checkbox" id="rmanual"> Use manual Ramadan start date instead of automatic Hijri month</label>
+ <label id="rstartWrap" style="display:none;margin-bottom:8px">First day of Ramadan <input type="date" id="rstart"></label>
+ <label style="display:block;margin:10px 0"><input type="checkbox" id="rall"> Show Ramadan features all year</label>
+ <label>Random tasbeeh reminder every (minutes) <input type="number" id="tint" min="10" max="240" style="width:90px"></label>
+ <div class="row" style="margin-top:10px"><button class="p" onclick="askNotif()">Turn on notifications</button><button onclick="demo()">Send a test</button></div>
+ <p class="mu">Important: reminders appear only while this app is open. Install it to your home screen or desktop for an app-like experience.</p></div>
+ <div class="card">
+  <h2>Install as App (PWA)</h2>
+  <p class="mu" id="installMsg">Install this app on your phone or computer so it opens like a native app and works offline.</p>
+  <button id="installBtn" class="p" style="display:none" onclick="installApp()">📲 Install App Now</button>
+  <p class="mu" style="margin-top:12px"><b>Tip:</b> On Android/Desktop Chrome or Edge, click "Install App" or use the browser menu → <i>Install app / Add to Home Screen</i>. On iPhone Safari, tap <i>Share → Add to Home Screen</i>.</p>
+ </div>
+ <div class="card" id="acct"></div>
+ <p class="mu">Virtues mentioned here are taken from the Quran and authentic hadith. The amount of reward is known only to Allah. If you have any question, please ask a scholar.</p>
+</section>
+</main>
+</div>
+
+<div id="splash" onclick="hideSplash()">
+  <div class="scene" aria-hidden="true">
+    <div class="star"><i></i><i></i><i></i>
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8a42 42 0 1 0 30 64A34 34 0 0 1 62 8z" fill="#f2c14e"/><path d="M80 22l2.5 6 6 2.5-6 2.5-2.5 6-2.5-6-6-2.5 6-2.5z" fill="#fff6dc"/></svg>
+    </div>
+  </div>
+  <div style="width:100%">
+    <div class="qalbi-title">QALBI</div>
+    <div class="qalbi-sub">THE DAILY MOVEMENTS OF FAITH</div>
+    <div class="qalbi-div"></div>
+    <div class="qalbi-tag">NAMAZ, QURAAN, DUAS, DAILY CHALLENGES, DAILY TASBEEH, DAILY PROGRESS TRACKER.</div>
+    <div id="hdr"></div>
+  </div>
+  <div class="mu tap">Tap to continue</div>
+</div>
+
+<div id="auth" style="display:none"><div class="card authbox">
+<div class="qalbi-title" style="font-size:32px;text-align:center">QALBI</div>
+<p class="mu" style="text-align:center;margin:0 0 14px">Log in or create an account to sync your progress, duas and journal across devices.</p>
+<div class="row" style="justify-content:center;margin-bottom:14px"><button id="tl" class="p" onclick="authMode('login')">Log in</button><button id="ts" onclick="authMode('signup')">Sign up</button></div>
+<input id="anm" placeholder="Your name" maxlength="60" autocomplete="name" style="margin-bottom:8px;display:none">
+<input id="aem" type="email" placeholder="Email" autocomplete="email" style="margin-bottom:8px">
+<input id="apw" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key=='Enter')authGo()">
+<p id="aerr" style="color:#c0392b;min-height:1.3em;margin:8px 0"></p>
+<button class="p" id="abtn" onclick="authGo()" style="width:100%">Log in</button>
+<button onclick="$('auth').style.display='none';localMode()" style="width:100%;margin-top:8px">Continue without account (Local Mode)</button>
+</div></div>
+<div id="toast"></div>
+<script src="./app.js"></script>
+</body>
+</html>

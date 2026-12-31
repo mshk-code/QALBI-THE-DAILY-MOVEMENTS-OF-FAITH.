@@ -1,0 +1,25 @@
+{
+  "name": "QALBI : The Daily Movements of Faith",
+  "short_name": "QALBI",
+  "description": "Full Quran Sharif, Hijri date & auto-Ramadan features, 5 daily prayers, Digital Tasbeeh, Duas, and Personal Progress.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#d9eee4",
+  "theme_color": "#0b7a5c",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

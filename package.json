@@ -1,0 +1,9 @@
+{
+  "name": "ramadan-companion-app",
+  "version": "1.0.0",
+  "description": "Installable PWA Ramadan & Islamic Companion with Full Quran Sharif and automatic Hijri date detection",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
