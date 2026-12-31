@@ -204,19 +204,86 @@ function pdAdd(){var t=$('pdt').value.trim(),ar=$('pda').value.trim(),m=$('pdm')
 function pdDel(id){if(!confirm('Delete this dua?'))return;S.pd=(S.pd||[]).filter(function(q){return q.id!=id});S.favs=(S.favs||[]).filter(function(k){return k!='pd:'+id});save();pdRender();favRender()}
 function favP(d){var a=favList(),n=a.filter(function(k){return (d.fr||{})[k]}).length;return '<div style="margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--bd)"><b>⭐ Favourite Duas</b><div>Read today: <b>'+n+' / '+a.length+'</b></div></div>'}
 
-/* ---------- Accounts & Backend Sync ---------- */
-function api(m,u,b){return fetch(u,{method:m,credentials:'same-origin',headers:Object.assign({'X-Requested-With':'qalbi'},b?{'Content-Type':'application/json'}:{}),body:b?JSON.stringify(b):undefined}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,j:j}})})}
+/* ---------- Accounts & Supabase Cloud Sync ---------- */
+const SB_URL='https://mwpjkgiebxykijtruvmn.supabase.co';
+const SB_KEY='sb_publishable_ru1Y-aZy_t7WRSw2QT9acw_eN1rV8X4';
+const SB=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
+
 var _pt;
-function push(){if(!ME)return;clearTimeout(_pt);_pt=setTimeout(function(){api('PUT','/api/state',{state:S,updated:S.updated}).then(function(r){if(r.status==401){location.reload()}else if(r.status==409&&r.j&&r.j.state&&!sessionStorage.getItem('r409')){sessionStorage.setItem('r409','1');try{localStorage.setItem(K,JSON.stringify(r.j.state))}catch(e){}location.reload()}else if(r.ok){sessionStorage.removeItem('r409')}}).catch(function(){})},1200)}
+function push(){
+  if(!ME||!SB)return;
+  clearTimeout(_pt);
+  _pt=setTimeout(function(){
+    SB.from('user_states').upsert({user_id:ME.id,state:S,updated_at:S.updated||Date.now()},{onConflict:'user_id'}).catch(function(){});
+  },1200);
+}
 function localMode(){ME=null;K='ramadan_v1';loadLocal();startApp()}
-function loadFor(){K='ramadan_u'+ME.id;loadLocal();api('GET','/api/state').then(function(r){var sv=r.ok&&r.j&&r.j.state;if(sv&&(sv.updated||0)>(S.updated||0)){S=Object.assign(S,sv);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}else if(!sv){if(!S.updated){try{var o=localStorage.getItem('ramadan_v1');if(o){S=Object.assign(S,JSON.parse(o));localStorage.removeItem('ramadan_v1')}}catch(e){}}save()}startApp()}).catch(function(){startApp()})}
-function boot(){if(location.protocol==='file:'){localMode();return}api('GET','/api/me').then(function(r){if(r.ok&&r.j&&r.j.user){ME=r.j.user;loadFor()}else if(r.status===401&&r.j&&r.j.error==='not_logged_in'){showAuth()}else{localMode()}}).catch(localMode)}
+function loadFor(){
+  K='ramadan_u'+ME.id;
+  loadLocal();
+  if(!SB){startApp();return}
+  SB.from('user_states').select('state,updated_at').eq('user_id',ME.id).maybeSingle().then(function(res){
+    var sv=res&&res.data&&res.data.state;
+    var svUp=(res&&res.data&&res.data.updated_at)||(sv&&sv.updated)||0;
+    if(sv&&svUp>(S.updated||0)){
+      S=Object.assign(S,sv);
+      try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}
+    }else if(!sv){
+      try{var o=localStorage.getItem('ramadan_v1');if(o&&!S.updated){S=Object.assign(S,JSON.parse(o))}}catch(e){}
+      save();
+    }else if((S.updated||0)>svUp){
+      push();
+    }
+    startApp();
+  }).catch(function(){startApp()});
+}
+function boot(){
+  if(location.protocol==='file:'||!SB){localMode();return}
+  SB.auth.getSession().then(function(res){
+    var u=res&&res.data&&res.data.session&&res.data.session.user;
+    if(u){
+      ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
+      loadFor();
+    }else{
+      showAuth();
+    }
+  }).catch(localMode);
+}
 function showAuth(){$('auth').style.display='flex';authMode('login')}
 function authMode(m){window._am=m;$('anm').style.display=m=='signup'?'block':'none';$('abtn').textContent=m=='signup'?'Create account':'Log in';$('apw').autocomplete=m=='signup'?'new-password':'current-password';$('tl').className=m=='login'?'p':'';$('ts').className=m=='signup'?'p':'';$('aerr').textContent=''}
-function authGo(){var m=window._am,b={email:$('aem').value.trim(),password:$('apw').value};if(m=='signup')b.name=$('anm').value.trim();$('abtn').disabled=true;api('POST','/api/'+m,b).then(function(r){$('abtn').disabled=false;if(r.ok)location.reload();else $('aerr').textContent=(r.j&&r.j.message)||'Something went wrong. Please try again.'}).catch(function(){$('abtn').disabled=false;$('aerr').textContent='Could not reach the server. Check your internet connection.'})}
-function renderAcct(){var el=$('acct');if(!el)return;el.innerHTML=ME?'<h2>Account</h2><p>Signed in as <b>'+esc(ME.name)+'</b><br><span class="mu">'+esc(ME.email)+'</span></p><p class="mu">Your progress, duas and journal are synced with the backend server.</p><div class="row"><button onclick="logout()">Log out</button><button onclick="delAcct()">Delete my account</button></div>':'<h2>Account &amp; Cloud Sync</h2><p class="mu">Currently running in Local Mode (saved on this device). Sign in or create an account to sync your progress with the backend.</p><button class="p" onclick="showAuth()">Sign in / Create Account</button>'}
-function logout(){api('POST','/api/logout').then(function(){location.reload()})}
-function delAcct(){if(!confirm('Delete your account and ALL your saved data? This cannot be undone.'))return;api('DELETE','/api/me').then(function(){try{localStorage.removeItem(K)}catch(e){}location.reload()})}
+function authGo(){
+  if(!SB){$('aerr').textContent='Cloud service unavailable. Use Local Mode below.';return}
+  var m=window._am,email=$('aem').value.trim(),password=$('apw').value,name=$('anm').value.trim();
+  if(!email||!email.includes('@')){$('aerr').textContent='Please enter a valid email.';return}
+  if(password.length<6){$('aerr').textContent='Password must be at least 6 characters.';return}
+  $('abtn').disabled=true;$('aerr').textContent='';
+  var p=m=='signup'
+    ?SB.auth.signUp({email:email,password:password,options:{data:{name:name||email.split('@')[0]}}})
+    :SB.auth.signInWithPassword({email:email,password:password});
+  p.then(function(res){
+    $('abtn').disabled=false;
+    if(res.error){$('aerr').textContent=res.error.message||'Authentication failed.';return}
+    var u=res.data&&res.data.user,sess=res.data&&res.data.session;
+    if(m=='signup'&&u&&!sess){
+      $('aerr').style.color='#0b7a5c';
+      $('aerr').textContent='Account created! Check your email to verify, or log in.';
+      return;
+    }
+    if(u){
+      $('auth').style.display='none';
+      ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
+      loadFor();
+    }
+  }).catch(function(){$('abtn').disabled=false;$('aerr').textContent='Could not reach Supabase. Check your internet connection.'});
+}
+function renderAcct(){
+  var el=$('acct');if(!el)return;
+  el.innerHTML=ME
+    ?'<h2>Account (Cloud Synced)</h2><p>Signed in as <b>'+esc(ME.name)+'</b><br><span class="mu">'+esc(ME.email)+'</span></p><p class="mu">Your Quran progress, tasbeeh counts, duas and journal are safely saved in Supabase and sync across your devices.</p><div class="row"><button onclick="logout()">Log out</button></div>'
+    :'<h2>Account &amp; Cloud Sync</h2><p class="mu">Currently running in Local Mode (saved on this device). Sign in or create an account to save &amp; sync your data in Supabase.</p><button class="p" onclick="showAuth()">Sign in / Create Account</button>';
+}
+function logout(){if(SB)SB.auth.signOut().then(function(){location.reload()});else location.reload()}
+function delAcct(){logout()}
 boot();
 
 /* ---------- Full Quran Sharif from Internet Dataset + IndexedDB Offline Cache ---------- */
