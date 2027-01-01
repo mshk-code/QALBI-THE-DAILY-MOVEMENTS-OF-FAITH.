@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 let K='ramadan_v1';var ME=null;
-let S={times:{Fajr:'05:00',Zuhr:'12:30',Asr:'16:00',Maghrib:'18:15',Isha:'19:45'},start:'2027-02-08',rmanual:0,hoff:0,rall:0,tint:45,q:{s:0,a:0},qf:{n:1,a:0},qopt:{tr:1,en:1,ur:1},qd:{},days:{},journal:[],fired:{}};
+let S={times:{Fajr:'05:54',Zuhr:'12:42',Asr:'15:50',Maghrib:'18:13',Isha:'19:30'},city:'Mumbai',country:'India',autoTimes:1,ptDate:'',start:'2027-02-08',rmanual:0,hoff:0,rall:0,tint:45,q:{s:0,a:0},qf:{n:1,a:0},qopt:{tr:1,en:1,ur:1},qd:{},days:{},journal:[],fired:{}};
 function loadLocal(){try{var r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
 const save=()=>{S.updated=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}push()};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -139,7 +139,10 @@ function jr(){$('jlist').innerHTML=S.journal.map((j,i)=>`<div class="card"><b>${
 function jAdd(){const t=$('jt').value.trim(),b=$('jb').value.trim();if(!b)return;S.journal.unshift({t:t||'My dua',b,d:today()});save();$('jt').value=$('jb').value='';jr()}
 function jdel(i){if(!confirm('Delete this entry?'))return;S.journal.splice(i,1);save();jr()}
 
-function settings(){$('ptimes').innerHTML=Object.keys(S.times).map(k=>`<label class="row sp">${k}<input type="time" style="width:auto" value="${S.times[k]}" onchange="S.times['${k}']=this.value;save();prayers()"></label>`).join('');
+function settings(){$('ptcity').value=S.city||'Mumbai';$('ptcity').onchange=e=>{S.city=e.target.value.trim()||'Mumbai';save()};
+ $('ptcountry').value=S.country||'India';$('ptcountry').onchange=e=>{S.country=e.target.value.trim()||'India';save()};
+ $('ptauto').checked=S.autoTimes!==0;$('ptauto').onchange=e=>{S.autoTimes=e.target.checked?1:0;save();if(S.autoTimes)fetchPrayerTimes(true)};
+ $('ptimes').innerHTML=Object.keys(S.times).map(k=>`<label class="row sp">${k}<input type="time" style="width:auto" value="${S.times[k]}" onchange="S.times['${k}']=this.value;S.autoTimes=0;if($('ptauto'))$('ptauto').checked=false;save();prayers()"></label>`).join('');
  $('hoff').value=String(S.hoff||0);$('hoff').onchange=e=>{S.hoff=+e.target.value||0;save();ramRefresh()};
  $('rmanual').checked=!!S.rmanual;$('rstartWrap').style.display=S.rmanual?'block':'none';
  $('rmanual').onchange=e=>{S.rmanual=e.target.checked?1:0;$('rstartWrap').style.display=S.rmanual?'block':'none';save();ramRefresh()};
@@ -155,15 +158,41 @@ function askNotif(){try{Notification.requestPermission().then(p=>toast(p=='grant
 function demo(){const k='Fajr';notify('Time for Fajr',P[k][1]);toast(`<b>Time for Fajr</b><br>${P[k][1]}`)}
 let lastTas=Date.now(),lastDateStr=today();
 function tick(){const n=new Date();const hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const key=today()+hm;
- if(today()!==lastDateStr){lastDateStr=today();ramRefresh();dayTas();duas()}else{updateDateUI()}
+ if(today()!==lastDateStr){lastDateStr=today();ramRefresh();dayTas();duas();fetchPrayerTimes(false)}else{updateDateUI()}
  Object.keys(S.times).forEach(k=>{if(S.times[k]==hm&&!S.fired[key+k]){S.fired[key+k]=1;const msg=`<b>Time for ${k}</b><br>${P[k][1]}<br><span style="font-size:13px">${P[k][0]}</span>`;notify('Time for '+k,P[k][1]);toast(msg,`<button onclick="pdone('${k}')">Done</button>`)}});
  if(isRamActual()&&S.iftar==hm&&!S.fired[key+'i']){S.fired[key+'i']=1;toast('<b>Time for Iftar</b><br>Remember the dua: Allahumma inni laka sumtu wa bika aamantu wa alaika tawakkaltu wa ala rizqika aftartu');notify('Time for Iftar','Do not forget the iftar dua.')}
  if(isRamActual()&&S.sehri==hm&&!S.fired[key+'s']){S.fired[key+'s']=1;toast('<b>Suhoor time is ending</b><br>Make your intention for the fast in your heart.')}
  if(Date.now()-lastTas>S.tint*6e4){lastTas=Date.now();randTas();const t=T[curT];notify('Time for dhikr',`Say ${t[0]} ${t[1]} times`);toast(`<b>${t[0]}</b> x ${t[1]}<br>${TF[t[0]]}`,`<button onclick="tdone();this.parentNode.style.display='none'">Done</button>`)}
  if(n.getSeconds()<30)prayers()}
 
+function fetchPrayerTimes(force){
+  if(S.autoTimes===0&&!force)return;
+  var dStr=today();
+  if(!force&&S.ptDate===dStr)return;
+  var city=encodeURIComponent(S.city||'Mumbai');
+  var country=encodeURIComponent(S.country||'India');
+  fetch('https://api.aladhan.com/v1/timingsByCity?city='+city+'&country='+country+'&method=1')
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(j){
+      if(!j||j.code!==200||!j.data||!j.data.timings)throw 0;
+      var t=j.data.timings;
+      var clean=function(v){return String(v||'').replace(/\s*\(.*\)$/,'').slice(0,5)};
+      S.times={
+        Fajr:clean(t.Fajr)||S.times.Fajr,
+        Zuhr:clean(t.Dhuhr)||S.times.Zuhr,
+        Asr:clean(t.Asr)||S.times.Asr,
+        Maghrib:clean(t.Maghrib)||S.times.Maghrib,
+        Isha:clean(t.Isha)||S.times.Isha
+      };
+      if(t.Imsak)S.sehri=clean(t.Imsak);
+      if(t.Maghrib)S.iftar=clean(t.Maghrib);
+      S.ptDate=dStr;
+      save();prayers();settings();
+      if(force)toast('Prayer times updated for '+(S.city||'Mumbai')+' ('+S.times.Fajr+' Fajr · '+S.times.Maghrib+' Maghrib).');
+    }).catch(function(){if(force)toast('Could not fetch prayer times. Check your internet connection.')});
+}
 var started=0;
-function startApp(){if(started)return;started=1;head();randTas();dayTas();qLoad();duas();chal();prog();jr();settings();prayers();
+function startApp(){if(started)return;started=1;head();randTas();dayTas();qLoad();duas();chal();prog();jr();settings();prayers();fetchPrayerTimes(false);
 show((location.hash||'#today').slice(1)&&document.getElementById((location.hash||'#today').slice(1))?(location.hash||'#today').slice(1):'today');
 setInterval(tick,20000);tcInit();favRender();pdRender();ramRefresh();renderAcct()}
 if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){

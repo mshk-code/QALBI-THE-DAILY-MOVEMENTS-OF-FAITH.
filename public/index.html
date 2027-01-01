@@ -113,7 +113,14 @@
 
 <section class="sec" id="set">
  <div class="card"><h2>Settings &amp; Islamic Calendar</h2>
- <p class="mu">Enter the prayer times for your city (from your local mosque or timetable).</p><div id="ptimes"></div>
+ <p class="mu">Prayer times update automatically for your city (default: <b>Mumbai, India</b>), or you can edit them manually.</p>
+ <div class="row" style="margin-bottom:10px">
+  <input id="ptcity" placeholder="City (e.g. Mumbai)" style="flex:1;min-width:120px">
+  <input id="ptcountry" placeholder="Country (e.g. India)" style="flex:1;min-width:120px">
+  <button class="p" onclick="fetchPrayerTimes(true)">🔄 Sync City Times</button>
+ </div>
+ <label style="display:block;margin-bottom:10px"><input type="checkbox" id="ptauto"> Auto-update daily prayer &amp; Suhoor/Iftar times</label>
+ <div id="ptimes"></div>
  <hr style="border:0;border-top:1px solid var(--bd);margin:14px 0">
  <label style="display:block;margin-bottom:8px">Moon-sighting Hijri adjustment
   <select id="hoff" style="margin-left:8px">
