@@ -292,8 +292,53 @@ function settings(){$('ptcity').value=S.city||'Mumbai';$('ptcity').onchange=e=>{
  ['sehri','iftar'].forEach(k=>{$(k).value=S[k]||(k=='sehri'?'05:00':S.times.Maghrib);$(k).onchange=e=>{S[k]=e.target.value;save()}})}
 
 function toast(msg,btn){const t=$('toast');t.innerHTML=`<div>${msg}</div>${btn||''}<button onclick="this.parentNode.style.display='none'">OK</button>`;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',20000)}
+const VAPID_PUBLIC_KEY='BDJQz-qbnch1FxvFSACI8lpeePKD4SrXSAy3Gi9tew3SrWg4BDs6O06UojhzYezXho5dxFj4a_gFr-c6sXlqNaY';
+function urlB64ToUint8(b64){
+  var pad='='.repeat((4-b64.length%4)%4);
+  var raw=atob((b64+pad).replace(/-/g,'+').replace(/_/g,'/'));
+  var arr=new Uint8Array(raw.length);
+  for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+  return arr;
+}
+async function syncPushSub(){
+  if(!ME||!SB||!('serviceWorker' in navigator)||!('PushManager' in window))return false;
+  if(Notification.permission!=='granted')return false;
+  try{
+    var reg=await navigator.serviceWorker.ready;
+    var sub=await reg.pushManager.getSubscription();
+    if(!sub){
+      sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlB64ToUint8(VAPID_PUBLIC_KEY)});
+    }
+    var j=sub.toJSON();
+    var tz=-new Date().getTimezoneOffset();
+    await SB.from('push_subscriptions').upsert({
+      user_id:ME.id,
+      endpoint:j.endpoint,
+      p256dh:j.keys&&j.keys.p256dh||'',
+      auth:j.keys&&j.keys.auth||'',
+      times:S.times,
+      tz_offset:tz,
+      sehri:S.sehri||null,
+      iftar:S.iftar||null,
+      tint:+S.tint||45,
+      updated_at:Date.now()
+    },{onConflict:'endpoint'});
+    return true;
+  }catch(e){return false}
+}
 function notify(title,body){try{if('Notification' in window&&Notification.permission=='granted')new Notification(title,{body})}catch(e){}}
-function askNotif(){try{Notification.requestPermission().then(p=>toast(p=='granted'?'Notifications are on.':'The browser did not grant permission, but reminders will still appear inside the page.'))}catch(e){toast('System notifications are not available in this browser; in-app reminders will work.')}}
+function askNotif(){
+  try{
+    Notification.requestPermission().then(async function(p){
+      if(p=='granted'){
+        var ok=await syncPushSub();
+        toast(ok?'Background Push Notifications are ON! You will get prayer & dhikr reminders even when the app is closed.':'Notifications are ON while the app is open.');
+      }else{
+        toast('The browser did not grant permission, but reminders will still appear inside the page.');
+      }
+    });
+  }catch(e){toast('System notifications are not available in this browser; in-app reminders will work.')}
+}
 function demo(){const k='Fajr';notify('Time for Fajr',P[k][1]);toast(`<b>Time for Fajr</b><br>${P[k][1]}`)}
 let lastTas=Date.now(),lastDateStr=today();
 function tick(){const n=new Date();const hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const key=today()+hm;
@@ -326,14 +371,14 @@ function fetchPrayerTimes(force){
       if(t.Imsak)S.sehri=clean(t.Imsak);
       if(t.Maghrib)S.iftar=clean(t.Maghrib);
       S.ptDate=dStr;
-      save();prayers();settings();
+      save();prayers();settings();syncPushSub();
       if(force)toast('Prayer times updated for '+(S.city||'Mumbai')+' ('+S.times.Fajr+' Fajr · '+S.times.Maghrib+' Maghrib).');
     }).catch(function(){if(force)toast('Could not fetch prayer times. Check your internet connection.')});
 }
 var started=0;
 function startApp(){if(started)return;started=1;head();randTas();dayTas();qLoad();duas();chal();prog();jr();settings();prayers();fetchPrayerTimes(false);
 show((location.hash||'#today').slice(1)&&document.getElementById((location.hash||'#today').slice(1))?(location.hash||'#today').slice(1):'today');
-setInterval(tick,20000);tcInit();favRender();pdRender();ramRefresh();renderAcct()}
+setInterval(tick,20000);tcInit();favRender();pdRender();ramRefresh();renderAcct();syncPushSub()}
 
 var lastAct=Date.now();['pointermove','keydown','scroll','touchstart','click'].forEach(function(e){addEventListener(e,function(){lastAct=Date.now()},{passive:true})});
 function fmt(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+' h ':'')+(h||m?m+' min ':'')+r+' sec'}
