@@ -267,18 +267,23 @@ function loadFor(){
   }).catch(function(){startApp()});
 }
 function boot(){
-  if(location.protocol==='file:'||!SB){localMode();return}
+  if(!SB){showAuth();return}
   SB.auth.getSession().then(function(res){
     var u=res&&res.data&&res.data.session&&res.data.session.user;
     if(u){
+      try{localStorage.setItem('qalbi_seen','1')}catch(e){}
       ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
       loadFor();
     }else{
       showAuth();
     }
-  }).catch(localMode);
+  }).catch(showAuth);
 }
-function showAuth(){$('auth').style.display='flex';authMode('login')}
+function showAuth(){
+  $('auth').style.display='flex';
+  var seen=false;try{seen=!!localStorage.getItem('qalbi_seen')}catch(e){}
+  authMode(seen?'login':'signup');
+}
 function authMode(m){window._am=m;$('anm').style.display=m=='signup'?'block':'none';$('abtn').textContent=m=='signup'?'Create account':'Log in';$('apw').autocomplete=m=='signup'?'new-password':'current-password';$('tl').className=m=='login'?'p':'';$('ts').className=m=='signup'?'p':'';$('aerr').textContent=''}
 function authGo(){
   if(!SB){$('aerr').textContent='Cloud service unavailable. Use Local Mode below.';return}
@@ -299,6 +304,7 @@ function authGo(){
       return;
     }
     if(u){
+      try{localStorage.setItem('qalbi_seen','1')}catch(e){}
       $('auth').style.display='none';
       ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
       loadFor();
