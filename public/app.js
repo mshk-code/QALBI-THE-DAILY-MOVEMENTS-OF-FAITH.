@@ -292,7 +292,7 @@ function authGo(){
   if(password.length<6){$('aerr').textContent='Password must be at least 6 characters.';return}
   $('abtn').disabled=true;$('aerr').textContent='';
   var p=m=='signup'
-    ?SB.auth.signUp({email:email,password:password,options:{data:{name:name||email.split('@')[0]}}})
+    ?SB.auth.signUp({email:email,password:password,options:{emailRedirectTo:location.origin+'/',data:{name:name||email.split('@')[0]}}})
     :SB.auth.signInWithPassword({email:email,password:password});
   p.then(function(res){
     $('abtn').disabled=false;
