@@ -638,15 +638,31 @@ function qLoad(){
 }
 function qS(n){return QX.surahs[n-1]}
 function qCont(){qRunning=true;qShow();if(QX)qOpenF(S.qf.n,S.qf.a);else qOpen(S.q.s,S.q.a)}
+function normQ(s){
+  return String(s||'').toLowerCase()
+    .replace(/\bsurah\b|\bsura\b/g,'')
+    .replace(/[-'\s`’]/g,'')
+    .replace(/ee/g,'i').replace(/oo/g,'u').replace(/aa/g,'a').replace(/eh/g,'ah');
+}
 function qBuildSelect(filter){
   if(!QX)return;
-  var q=(filter||'').trim().toLowerCase();
+  var raw=(filter||'').trim().toLowerCase();
+  var nq=normQ(raw);
   var list=QX.surahs.filter(function(s){
-    if(!q)return true;
-    return String(s.n)===q||s.tr.toLowerCase().indexOf(q)>=0||s.en.toLowerCase().indexOf(q)>=0||s.ar.indexOf(q)>=0;
+    if(!raw)return true;
+    return String(s.n)===raw
+      ||s.tr.toLowerCase().indexOf(raw)>=0
+      ||s.en.toLowerCase().indexOf(raw)>=0
+      ||s.ar.indexOf(filter.trim())>=0
+      ||(nq&&normQ(s.tr).indexOf(nq)>=0)
+      ||(nq&&normQ(s.en).indexOf(nq)>=0);
   });
   $('qsel').innerHTML=list.length?list.map(function(s){return '<option value="'+s.n+'">'+s.n+'. '+s.tr+' — '+s.en+' ('+s.ar+')</option>'}).join(''):'<option value="">No matching Surah</option>';
-  if(list.length&&!q)$('qsel').value=QCUR||S.qf.n||1;
+  var qm=$('qmatches');
+  if(qm){
+    qm.innerHTML=raw?(list.length?list.slice(0,8).map(function(s){return '<button class="'+(s.n===QCUR?'p':'')+'" style="padding:4px 10px;font-size:13px" onclick="qOpenF('+s.n+',0)">'+s.n+'. '+esc(s.tr)+'</button>'}).join(''):'<span class="mu">No matching Surah found.</span>'):'';
+  }
+  if(list.length&&!raw)$('qsel').value=QCUR||S.qf.n||1;
 }
 function qFilter(val){
   qBuildSelect(val);

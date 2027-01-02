@@ -48,9 +48,10 @@
  </div>
  <div class="card">
   <div class="row" style="gap:10px">
-    <input id="qsearch" placeholder="Search Surah (e.g. Yasin, Mulk, 36)..." style="flex:1;min-width:180px" oninput="qFilter(this.value)">
+    <input id="qsearch" placeholder="Search Surah (e.g. Yasin, Mulk, Rehman, 36)..." style="flex:1;min-width:180px" oninput="qFilter(this.value)">
     <select id="qsel" style="max-width:100%;flex:1;min-width:220px" onchange="qOpen(this.value,0)"></select>
   </div>
+  <div id="qmatches" class="row" style="margin-top:8px"></div>
   <div class="row sp" style="margin-top:10px">
     <div class="row" id="qopts" style="display:none">
       <label><input type="checkbox" checked onchange="qOpt('tr',this.checked)"> Transliteration</label>
