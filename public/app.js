@@ -131,9 +131,68 @@ function gd(i,c){const d=D();d.good=(d.good||[]).filter(x=>x!=i);if(c)d.good.pus
 
 const PL=[['pr5','5/5 Prayers'],['quran','Quran reading'],['tas','Daily Tasbeeh'],['dua','Daily Dua'],['sad','Sadaqah / good deed'],['fast','Fasting'],['ch','Tasbeeh challenge (100+)']];
 function val(d,k){if(k=='pr5')return Object.keys(d.pr||{}).length==5;if(k=='sad')return (d.good||[]).length>0;return !!d[k]}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+var _hMode='month',_hMonth='',_hYear='';
+function histSet(mode,val){
+  if(mode)_hMode=mode;
+  if(_hMode==='month'&&val)_hMonth=val;
+  if(_hMode==='year'&&val)_hYear=val;
+  histRender();
+}
+function daySummary(k,x){
+  var pr=Object.keys(x.pr||{}).length;
+  var qsec=x.qsec||0,ayat=x.ayat||0;
+  var tc=(x.tc||0)+(x.cnt||0);
+  var h=getHijri(new Date(k+'T12:00:00'),true);
+  var done=PLa().filter(function(p){return val(x,p[0])}).length;
+  return {k:k,pr:pr,qsec:qsec,ayat:ayat,tc:tc,fast:!!x.fast,done:done,tot:PLa().length,hijri:h.day+' '+h.monthName};
+}
+function histRender(){
+  var el=$('hist');if(!el)return;
+  var allKeys=Object.keys(S.days).filter(function(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)}).sort().reverse();
+  var curM=today().slice(0,7),curY=today().slice(0,4);
+  var months={},years={};
+  months[curM]=1;years[curY]=1;
+  allKeys.forEach(function(k){months[k.slice(0,7)]=1;years[k.slice(0,4)]=1});
+  var mList=Object.keys(months).sort().reverse();
+  var yList=Object.keys(years).sort().reverse();
+  if(!_hMonth||!months[_hMonth])_hMonth=mList[0];
+  if(!_hYear||!years[_hYear])_hYear=yList[0];
+
+  var nav='<div class="row sp" style="margin-bottom:12px"><div class="row"><button class="'+(_hMode==='month'?'p':'')+'" onclick="histSet(\'month\')">Month-wise</button><button class="'+(_hMode==='year'?'p':'')+'" onclick="histSet(\'year\')">Year-wise</button></div>';
+  if(_hMode==='month'){
+    nav+='<select onchange="histSet(\'month\',this.value)">'+mList.map(function(m){var p=m.split('-');return '<option value="'+m+'"'+(m===_hMonth?' selected':'')+'>'+MONTHS[+p[1]-1]+' '+p[0]+'</option>'}).join('')+'</select></div>';
+    var mk=allKeys.filter(function(k){return k.slice(0,7)===_hMonth});
+    var sum={days:0,pr:0,qsec:0,ayat:0,tc:0,fast:0};
+    var rows=mk.map(function(k){
+      var s=daySummary(k,S.days[k]);
+      sum.days++;sum.pr+=s.pr;sum.qsec+=s.qsec;sum.ayat+=s.ayat;sum.tc+=s.tc;if(s.fast)sum.fast++;
+      return '<tr><td><b>'+k+(k===today()?' (Today)':'')+'</b><div style="font-size:12px" class="mu">'+s.hijri+'</div></td><td>'+s.done+'/'+s.tot+'</td><td>'+s.pr+'/5</td><td>'+fmt(s.qsec)+' · '+s.ayat+' ayahs</td><td>'+s.tc+'</td><td>'+(s.fast?'✅':'—')+'</td></tr>';
+    }).join('');
+    var summary='<div class="row" style="gap:8px;margin-bottom:10px"><span class="badge">Days: '+sum.days+'</span><span class="badge">Prayers: '+sum.pr+'</span><span class="badge">Quran: '+fmt(sum.qsec)+' ('+sum.ayat+' ayahs)</span><span class="badge">Tasbeeh: '+sum.tc+'</span>'+(sum.fast?'<span class="badge ram">Fasts: '+sum.fast+'</span>':'')+'</div>';
+    el.innerHTML=nav+summary+(rows?'<div style="overflow-x:auto"><table class="lg"><tr><th>Date</th><th>Goals</th><th>Prayers</th><th>Quran</th><th>Tasbeeh</th><th>Fast</th></tr>'+rows+'</table></div>':'<p class="mu">No days recorded in this month yet.</p>');
+  }else{
+    nav+='<select onchange="histSet(\'year\',this.value)">'+yList.map(function(y){return '<option value="'+y+'"'+(y===_hYear?' selected':'')+'>'+y+'</option>'}).join('')+'</select></div>';
+    var yk=allKeys.filter(function(k){return k.slice(0,4)===_hYear});
+    var ySum={days:0,pr:0,qsec:0,ayat:0,tc:0,fast:0};
+    var byM={};
+    yk.forEach(function(k){
+      var m=k.slice(5,7),s=daySummary(k,S.days[k]);
+      byM[m]=byM[m]||{days:0,pr:0,qsec:0,ayat:0,tc:0,fast:0};
+      byM[m].days++;byM[m].pr+=s.pr;byM[m].qsec+=s.qsec;byM[m].ayat+=s.ayat;byM[m].tc+=s.tc;if(s.fast)byM[m].fast++;
+      ySum.days++;ySum.pr+=s.pr;ySum.qsec+=s.qsec;ySum.ayat+=s.ayat;ySum.tc+=s.tc;if(s.fast)ySum.fast++;
+    });
+    var yRows=Object.keys(byM).sort().reverse().map(function(m){
+      var d=byM[m];
+      return '<tr><td><b>'+MONTHS[+m-1]+' '+_hYear+'</b></td><td>'+d.days+'</td><td>'+d.pr+'</td><td>'+fmt(d.qsec)+' · '+d.ayat+' ayahs</td><td>'+d.tc+'</td><td>'+d.fast+'</td></tr>';
+    }).join('');
+    var ySummary='<div class="row" style="gap:8px;margin-bottom:10px"><span class="badge">Active Days: '+ySum.days+'</span><span class="badge">Prayers: '+ySum.pr+'</span><span class="badge">Quran: '+fmt(ySum.qsec)+' ('+ySum.ayat+' ayahs)</span><span class="badge">Tasbeeh: '+ySum.tc+'</span>'+(ySum.fast?'<span class="badge ram">Fasts: '+ySum.fast+'</span>':'')+'</div>';
+    el.innerHTML=nav+ySummary+(yRows?'<div style="overflow-x:auto"><table class="lg"><tr><th>Month</th><th>Days</th><th>Prayers</th><th>Quran</th><th>Tasbeeh</th><th>Fasts</th></tr>'+yRows+'</table></div>':'<p class="mu">No days recorded in '+_hYear+' yet.</p>');
+  }
+}
 function prog(){const d=D();d.fast=d.fast||0;let c=0;$('plist').innerHTML=PLa().map(p=>{const v=val(d,p[0]);if(v)c++;return `<div>${v?'✅':'⬜'} ${p[1]}${p[0]=='pr5'?` (${Object.keys(d.pr||{}).length}/5)`:''}</div>`}).join('')+quranP(d)+(isRam()?tasP(d):'')+tcP(d)+favP(d);
  $('pbar').style.width=(c/PLa().length*100)+'%';$('ptxt').textContent=`${c}/${PLa().length} acts of worship today. Do what you can; Allah sees your intention.`;
- const ks=Object.keys(S.days).sort().slice(-7,-0);$('hist').innerHTML=ks.map(k=>{const x=S.days[k];return `${k}: ${PLa().filter(p=>val(x,p[0])).length}/${PLa().length}`}).join('<br>')}
+ histRender()}
 
 function jr(){$('jlist').innerHTML=S.journal.map((j,i)=>`<div class="card"><b>${esc(j.t)}</b> <span class="mu">${j.d}</span><div style="white-space:pre-wrap">${esc(j.b)}</div><button onclick="jdel(${i})">Delete</button></div>`).join('')}
 function jAdd(){const t=$('jt').value.trim(),b=$('jb').value.trim();if(!b)return;S.journal.unshift({t:t||'My dua',b,d:today()});save();$('jt').value=$('jb').value='';jr()}

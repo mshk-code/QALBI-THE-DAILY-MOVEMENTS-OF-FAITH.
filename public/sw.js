@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qalbi-app-v12';
+const CACHE_NAME = 'qalbi-app-v13';
 const APP_SHELL = [
   './',
   './index.html',
