@@ -170,7 +170,42 @@ function qMark(s,a){if(QX)return qMarkF(s,a);S.q={s,a:Math.min(a+1,SU[s][1].leng
 function qinfo(){if(QX)return qinfoF();$('qlast').textContent=`Last read: ${SU[S.q.s][0]}, Ayah ${S.q.a+1}`;$('qprog').textContent=`${D().ayat||0} ayahs read today`}
 
 function dua(i){var k='app:'+i;return `<div class="tile"><div class="row sp"><b>${DU[i][0]}</b><button class="favb" onclick="favT('${k}')" aria-label="Favourite dua">${stIc(isFav(k))}</button></div><div class="ar">${DU[i][1]}</div><div><i>${DU[i][2]}</i></div><div>${DU[i][3]}</div><div class="mu">When to recite: ${DU[i][4]}</div></div>`}
-function duas(){const i=Math.floor(Date.now()/864e5)%DU.length;$('dtoday').innerHTML=dua(i)+`<button onclick="D().dua=1;save();prog();this.textContent='✅ Done'">I learned today's dua</button>`;var q=($('dsearch')&&$('dsearch').value||'').trim().toLowerCase();var list=DU.map((_,j)=>j).filter(j=>!q||DU[j].some(f=>String(f).toLowerCase().indexOf(q)>=0));$('dall').innerHTML=list.length?list.map(j=>dua(j)).join(''):'<p class="mu">No matching dua found.</p>'}
+var _dPick='all';
+function dBuildSel(q){
+  var sel=$('dsel');if(!sel)return;
+  var opts=DU.map((x,j)=>({j:j,t:x[0]})).filter(o=>!q||DU[o.j].some(f=>String(f).toLowerCase().indexOf(q)>=0));
+  sel.innerHTML='<option value="all">All Masnoon Duas ('+opts.length+')</option>'+opts.map(o=>'<option value="'+o.j+'">'+(o.j+1)+'. '+esc(o.t)+'</option>').join('');
+  if(_dPick!=='all'&&opts.some(o=>String(o.j)===String(_dPick)))sel.value=String(_dPick);
+  else{_dPick='all';sel.value='all'}
+}
+function dFilter(val){
+  var q=(val||'').trim().toLowerCase();
+  _dPick='all';
+  dBuildSel(q);
+  duasRender();
+}
+function dPick(val){
+  _dPick=val;
+  duasRender();
+}
+function duasRender(){
+  var q=($('dsearch')&&$('dsearch').value||'').trim().toLowerCase();
+  var list;
+  if(_dPick!=='all'){
+    var idx=+_dPick;
+    list=DU[idx]?[idx]:[];
+  }else{
+    list=DU.map((_,j)=>j).filter(j=>!q||DU[j].some(f=>String(f).toLowerCase().indexOf(q)>=0));
+  }
+  $('dall').innerHTML=list.length?list.map(j=>dua(j)).join(''):'<p class="mu">No matching dua found.</p>';
+}
+function duas(){
+  const i=Math.floor(Date.now()/864e5)%DU.length;
+  $('dtoday').innerHTML=dua(i)+`<button onclick="D().dua=1;save();prog();this.textContent='✅ Done'">I learned today's dua</button>`;
+  var q=($('dsearch')&&$('dsearch').value||'').trim().toLowerCase();
+  dBuildSel(q);
+  duasRender();
+}
 function chal(){const n=Math.max(1,Math.min(rday(),30));$('ctoday').innerHTML=`${chv(n)}`;const g=D().good||[];$('good').innerHTML=GD.map((x,i)=>`<label style="display:block;margin:6px 0"><input type="checkbox" style="width:auto" ${g.includes(i)?'checked':''} onchange="gd(${i},this.checked)"> ${x}</label>`).join('')}
 function gd(i,c){const d=D();d.good=(d.good||[]).filter(x=>x!=i);if(c)d.good.push(i);save();prog()}
 

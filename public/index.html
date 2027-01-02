@@ -82,7 +82,13 @@
 <section class="sec" id="dua">
   <div class="card"><h2>Today's Dua</h2><div id="dtoday"></div></div>
  <div class="card ramonly"><h2>Dua of the Ashra</h2><p class="mu">Ramadan is often divided into three parts of ten days: Mercy, Forgiveness and Freedom from the Fire. Recite the dua of the current part. This is a popular practice; the hadith about it is considered weak by many scholars, but these duas are good to recite at any time.</p><div id="ashra" class="dg"></div></div>
- <div class="card"><h2>All Duas (Masnoon Duain)</h2><input id="dsearch" placeholder="Search Masnoon Dua (e.g. sleeping, eating, travel, parents, wudu)..." style="margin-bottom:14px" oninput="duas()"><div id="dall"></div></div>
+ <div class="card"><h2>All Duas (Masnoon Duain)</h2>
+  <div class="row" style="gap:10px;margin-bottom:14px">
+    <input id="dsearch" placeholder="Search Masnoon Dua (e.g. sleeping, eating, travel, parents, wudu)..." style="flex:1;min-width:180px" oninput="dFilter(this.value)">
+    <select id="dsel" style="max-width:100%;flex:1;min-width:220px" onchange="dPick(this.value)"></select>
+  </div>
+  <div id="dall"></div>
+ </div>
 </section>
 
 <section class="sec" id="chal">
