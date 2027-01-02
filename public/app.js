@@ -295,19 +295,67 @@ function showAuth(){
   var seen=false;try{seen=!!localStorage.getItem('qalbi_seen')}catch(e){}
   authMode(seen?'login':'signup');
 }
-function authMode(m){window._am=m;$('anm').style.display=m=='signup'?'block':'none';$('abtn').textContent=m=='signup'?'Create account':'Log in';$('apw').autocomplete=m=='signup'?'new-password':'current-password';$('tl').className=m=='login'?'p':'';$('ts').className=m=='signup'?'p':'';$('aerr').textContent=''}
+function authMode(m){
+  window._am=m;window._otpSent=null;
+  var isPh=m=='phone';
+  $('anm').style.display=m=='signup'?'block':'none';
+  $('aem').style.display=isPh?'none':'block';
+  $('apw').style.display=isPh?'none':'block';
+  $('aph').style.display=isPh?'block':'none';
+  $('aotp').style.display='none';$('aotp').value='';
+  $('abtn').textContent=isPh?'Send OTP':(m=='signup'?'Create account':'Log in');
+  $('apw').autocomplete=m=='signup'?'new-password':'current-password';
+  $('tl').className=m=='login'?'p':'';
+  $('ts').className=m=='signup'?'p':'';
+  if($('tp'))$('tp').className=isPh?'p':'';
+  $('aerr').style.color='#c0392b';$('aerr').textContent='';
+}
 function authGo(){
-  if(!SB){$('aerr').textContent='Cloud service unavailable. Use Local Mode below.';return}
-  var m=window._am,email=$('aem').value.trim(),password=$('apw').value,name=$('anm').value.trim();
-  if(!email||!email.includes('@')){$('aerr').textContent='Please enter a valid email.';return}
-  if(password.length<6){$('aerr').textContent='Password must be at least 6 characters.';return}
+  if(!SB){$('aerr').textContent='Cloud service unavailable.';return}
+  var m=window._am;
+  if(m=='phone'){
+    if(!window._otpSent){
+      var raw=$('aph').value.trim().replace(/[\s-]/g,'');
+      if(/^\d{10}$/.test(raw))raw='+91'+raw;
+      if(!/^\+\d{8,15}$/.test(raw)){$('aerr').style.color='#c0392b';$('aerr').textContent='Enter a valid phone number (e.g. +919876543210).';return}
+      $('abtn').disabled=true;$('aerr').textContent='';
+      SB.auth.signInWithOtp({phone:raw}).then(function(res){
+        $('abtn').disabled=false;
+        if(res.error){$('aerr').style.color='#c0392b';$('aerr').textContent=res.error.message||'Could not send OTP.';return}
+        window._otpSent=raw;
+        $('aotp').style.display='block';
+        $('abtn').textContent='Verify OTP';
+        $('aerr').style.color='#0b7a5c';
+        $('aerr').textContent='OTP sent to '+raw+'. Enter the 6-digit code.';
+      }).catch(function(){$('abtn').disabled=false;$('aerr').style.color='#c0392b';$('aerr').textContent='Could not send OTP.'});
+      return;
+    }
+    var code=$('aotp').value.trim();
+    if(code.length<4){$('aerr').style.color='#c0392b';$('aerr').textContent='Please enter the OTP code.';return}
+    $('abtn').disabled=true;$('aerr').textContent='';
+    SB.auth.verifyOtp({phone:window._otpSent,token:code,type:'sms'}).then(function(res){
+      $('abtn').disabled=false;
+      if(res.error){$('aerr').style.color='#c0392b';$('aerr').textContent=res.error.message||'Invalid OTP.';return}
+      var u=res.data&&res.data.user;
+      if(u){
+        try{localStorage.setItem('qalbi_seen','1')}catch(e){}
+        $('auth').style.display='none';
+        ME={id:u.id,email:u.phone||window._otpSent,name:(u.user_metadata&&u.user_metadata.name)||u.phone||window._otpSent};
+        loadFor();
+      }
+    }).catch(function(){$('abtn').disabled=false;$('aerr').style.color='#c0392b';$('aerr').textContent='Verification failed.'});
+    return;
+  }
+  var email=$('aem').value.trim(),password=$('apw').value,name=$('anm').value.trim();
+  if(!email||!email.includes('@')){$('aerr').style.color='#c0392b';$('aerr').textContent='Please enter a valid email.';return}
+  if(password.length<6){$('aerr').style.color='#c0392b';$('aerr').textContent='Password must be at least 6 characters.';return}
   $('abtn').disabled=true;$('aerr').textContent='';
   var p=m=='signup'
     ?SB.auth.signUp({email:email,password:password,options:{emailRedirectTo:location.origin+'/',data:{name:name||email.split('@')[0]}}})
     :SB.auth.signInWithPassword({email:email,password:password});
   p.then(function(res){
     $('abtn').disabled=false;
-    if(res.error){$('aerr').textContent=res.error.message||'Authentication failed.';return}
+    if(res.error){$('aerr').style.color='#c0392b';$('aerr').textContent=res.error.message||'Authentication failed.';return}
     var u=res.data&&res.data.user,sess=res.data&&res.data.session;
     if(m=='signup'&&u&&!sess){
       $('aerr').style.color='#0b7a5c';
@@ -320,7 +368,7 @@ function authGo(){
       ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
       loadFor();
     }
-  }).catch(function(){$('abtn').disabled=false;$('aerr').textContent='Could not reach Supabase. Check your internet connection.'});
+  }).catch(function(){$('abtn').disabled=false;$('aerr').style.color='#c0392b';$('aerr').textContent='Could not reach Supabase. Check your internet connection.'});
 }
 function renderAcct(){
   var el=$('acct');if(!el)return;

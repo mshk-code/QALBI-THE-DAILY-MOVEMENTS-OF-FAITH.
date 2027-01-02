@@ -168,10 +168,12 @@
 <div id="auth" style="display:none"><div class="card authbox">
 <div class="qalbi-title" style="font-size:32px;text-align:center">QALBI</div>
 <p class="mu" style="text-align:center;margin:0 0 14px">Log in or create an account to sync your progress, duas and journal across devices.</p>
-<div class="row" style="justify-content:center;margin-bottom:14px"><button id="tl" class="p" onclick="authMode('login')">Log in</button><button id="ts" onclick="authMode('signup')">Sign up</button></div>
+<div class="row" style="justify-content:center;margin-bottom:14px"><button id="tl" class="p" onclick="authMode('login')">Log in</button><button id="ts" onclick="authMode('signup')">Sign up</button><button id="tp" onclick="authMode('phone')">Phone OTP</button></div>
 <input id="anm" placeholder="Your name" maxlength="60" autocomplete="name" style="margin-bottom:8px;display:none">
 <input id="aem" type="email" placeholder="Email" autocomplete="email" style="margin-bottom:8px">
 <input id="apw" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" onkeydown="if(event.key=='Enter')authGo()">
+<input id="aph" type="tel" placeholder="Phone with country code (e.g. +919876543210)" autocomplete="tel" style="margin-bottom:8px;display:none" onkeydown="if(event.key=='Enter')authGo()">
+<input id="aotp" type="text" inputmode="numeric" maxlength="6" placeholder="Enter 6-digit OTP" style="margin-bottom:8px;display:none" onkeydown="if(event.key=='Enter')authGo()">
 <p id="aerr" style="color:#c0392b;min-height:1.3em;margin:8px 0"></p>
 <button class="p" id="abtn" onclick="authGo()" style="width:100%">Log in</button>
 </div></div>
