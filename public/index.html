@@ -29,12 +29,9 @@
 <main class="content">
 <section class="sec" id="today">
  <div class="card" id="datebar"></div>
- <div id="lastten"></div>
  <div class="card"><h2>Five Daily Prayers</h2><div id="prayers"></div></div>
  <div class="card"><h2>Today's Tasbeeh</h2><div id="tasbeeh"></div></div>
  <div class="card"><h2>Tasbeeh After Prayer</h2><p class="mu">Say SubhanAllah 33 times, Alhamdulillah 33 times and Allahu Akbar 34 times (Sahih Muslim).</p></div>
- <div class="card ramonly"><h2>Suhoor &amp; Iftar</h2><div class="row"><label>Suhoor ends <input type="time" id="sehri" style="width:auto"></label><label>Iftar <input type="time" id="iftar" style="width:auto"></label></div>
-  <label style="display:block;margin-top:14px"><input type="checkbox" id="fast"> I fasted today</label></div>
 </section>
 
 <section class="sec" id="quran">
@@ -81,7 +78,6 @@
 
 <section class="sec" id="dua">
   <div class="card"><h2>Today's Dua</h2><div id="dtoday"></div></div>
- <div class="card ramonly"><h2>Dua of the Ashra</h2><p class="mu">Ramadan is often divided into three parts of ten days: Mercy, Forgiveness and Freedom from the Fire. Recite the dua of the current part. This is a popular practice; the hadith about it is considered weak by many scholars, but these duas are good to recite at any time.</p><div id="ashra" class="dg"></div></div>
  <div class="card"><h2>All Duas (Masnoon Duain)</h2>
   <div class="row" style="gap:10px;margin-bottom:14px">
     <input id="dsearch" placeholder="Search Masnoon Dua (e.g. sleeping, eating, travel, parents, wudu)..." style="flex:1;min-width:180px" oninput="dFilter(this.value)">
@@ -91,10 +87,21 @@
  </div>
 </section>
 
-<section class="sec" id="chal">
- <div class="card notram"><h2>Ramadan Features</h2><p class="mu" id="ramnote"></p></div>
+<section class="sec" id="ram">
+ <div class="card notram" id="ramCardBanner">
+  <h2>🌙 Ramadan Features</h2>
+  <p class="mu" id="ramnote"></p>
+  <label style="display:block;margin-top:10px"><input type="checkbox" id="rallQuick" onchange="S.rall=this.checked?1:0;if($('rall'))$('rall').checked=this.checked;save();ramRefresh()"> Preview Ramadan features now</label>
+ </div>
+ <div id="lastten"></div>
+ <div class="card ramonly"><h2>Suhoor &amp; Iftar</h2><div class="row"><label>Suhoor ends <input type="time" id="sehri" style="width:auto"></label><label>Iftar <input type="time" id="iftar" style="width:auto"></label></div>
+  <label style="display:block;margin-top:14px"><input type="checkbox" id="fast"> I fasted today</label></div>
  <div class="card ramonly"><h2>30-Day Tasbeeh Challenge</h2><div id="ctoday"></div></div>
- <div class="card"><h2>Sadaqah &amp; Good Deeds</h2><div id="good"></div></div>
+ <div class="card ramonly" style="grid-column:1/-1"><h2>Dua of the Ashra</h2><p class="mu">Ramadan is often divided into three parts of ten days: Mercy, Forgiveness and Freedom from the Fire. Recite the dua of the current part. This is a popular practice; the hadith about it is considered weak by many scholars, but these duas are good to recite at any time.</p><div id="ashra" class="dg"></div></div>
+</section>
+
+<section class="sec" id="chal">
+ <div class="card" style="grid-column:1/-1"><h2>Sadaqah &amp; Good Deeds</h2><div id="good"></div></div>
 </section>
 
 <section class="sec" id="prog">
