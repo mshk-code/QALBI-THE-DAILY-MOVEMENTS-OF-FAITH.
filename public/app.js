@@ -268,6 +268,15 @@ function loadFor(){
 }
 function boot(){
   if(!SB){showAuth();return}
+  SB.auth.onAuthStateChange(function(ev,sess){
+    var u=sess&&sess.user;
+    if(u&&!started){
+      try{localStorage.setItem('qalbi_seen','1')}catch(e){}
+      $('auth').style.display='none';
+      ME={id:u.id,email:u.email,name:(u.user_metadata&&u.user_metadata.name)||u.email.split('@')[0]};
+      loadFor();
+    }
+  });
   SB.auth.getSession().then(function(res){
     var u=res&&res.data&&res.data.session&&res.data.session.user;
     if(u){
@@ -276,6 +285,8 @@ function boot(){
       loadFor();
     }else{
       showAuth();
+      var m=location.hash.match(/error_description=([^&]+)/);
+      if(m)$('aerr').textContent=decodeURIComponent(m[1].replace(/\+/g,' '));
     }
   }).catch(showAuth);
 }
