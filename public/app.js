@@ -726,10 +726,8 @@ var WD=[['Sunday','حَسْبُنَا اللَّهُ وَنِعْمَ الْوَ
 function dayTas(){var n=new Date().getDay(),w=WD[n],d=D(),el=$('tasbeeh');if(!el)return;var all=WD.map(function(x,i){return '<div style="margin:8px 0'+(i==n?';font-weight:700':'')+'"><b>'+x[0]+'</b>: <i>'+esc(x[2])+'</i></div>'}).join('');
 el.innerHTML='<p class="mu" style="margin:0">'+w[0]+'’s Tasbeeh</p><div class="ar">'+w[1]+'</div><p style="margin:4px 0"><i>'+esc(w[2])+'</i></p><p class="mu">'+esc(w[3])+'</p>'+(d.tas?'<p>✅ Tasbeeh done for today</p>':'<button class="p" onclick="tdone()">Done ✔</button>')+'<details style="margin-top:12px"><summary>See the tasbeeh for all 7 days</summary>'+all+'<p class="mu" style="font-size:12px">A different tasbeeh for each day of the week is a popular practice. All of these are good words of dhikr, and you can recite any of them on any day.</p></details>'}
 
-/* ---------- Start-up screen ---------- */
-var splashT=Date.now();
+/* ---------- Start-up screen (stays until user taps to continue) ---------- */
 function hideSplash(){var s=$('splash');if(!s||s.dataset.h)return;s.dataset.h=1;s.style.opacity=0;setTimeout(function(){s.style.display='none'},650)}
-(function chk(){var t=Date.now()-splashT;if(t>=2200&&(started||$('auth').style.display=='flex'||t>7000))hideSplash();else setTimeout(chk,250)})();
 
 /* ---------- Ramadan-only features: automatic from Hijri Month 9 (Ramadan) ---------- */
 function isRamActual(){
