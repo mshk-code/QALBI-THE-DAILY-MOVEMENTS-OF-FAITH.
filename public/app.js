@@ -202,9 +202,10 @@ document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.cl
 var lastAct=Date.now();['pointermove','keydown','scroll','touchstart','click'].forEach(function(e){addEventListener(e,function(){lastAct=Date.now()},{passive:true})});
 function fmt(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+' h ':'')+(h||m?m+' min ':'')+r+' sec'}
 function qAll(k){return Object.values(S.days).reduce(function(a,d){return a+(d[k]||0)},0)}
-function qShow(){var el=$('qtime'),btn=$('qtimerBtn');if(btn)btn.textContent=S.qPaused?'▶ Resume Timer':'⏸ Pause Timer';if(el)el.innerHTML='⏱ Time read today: <b>'+fmt(D().qsec||0)+'</b>'+(S.qPaused?' <span class="badge">Paused</span>':'')+' · Total since Day 1: <b>'+fmt(qAll('qsec'))+'</b><br><span style="font-size:12px">'+(S.qPaused?'Timer is paused. Tap Resume Timer to continue counting.':'Time is counted automatically while this tab is open and you are active. Tap Pause Timer to stop counting.')+'</span>'}
-function qToggleTimer(){S.qPaused=S.qPaused?0:1;save();qShow()}
-function qtick(){if(S.qPaused||document.hidden||!$('quran').classList.contains('on')||Date.now()-lastAct>6e4)return;var d=D();d.qsec=(d.qsec||0)+1;if(d.qsec%10==0)save();if(d.qsec==60&&!d.quran){d.quran=1;save();prog()}qShow()}
+var qRunning=false;
+function qShow(){var el=$('qtime'),btn=$('qtimerBtn');if(btn)btn.textContent=qRunning?'⏸ Pause Timer':'▶ Start Timer';if(el)el.innerHTML='⏱ Time read today: <b>'+fmt(D().qsec||0)+'</b>'+(!qRunning?' <span class="badge">'+(D().qsec?'Paused':'Not started')+'</span>':'')+' · Total since Day 1: <b>'+fmt(qAll('qsec'))+'</b><br><span style="font-size:12px">'+(qRunning?'Counting automatically while you read. Tap Pause Timer to stop.':'Click Continue Reading (or Start Timer) to start counting your Quran session.')+'</span>'}
+function qToggleTimer(){qRunning=!qRunning;qShow()}
+function qtick(){if(!qRunning||document.hidden||!$('quran').classList.contains('on')||Date.now()-lastAct>6e4)return;var d=D();d.qsec=(d.qsec||0)+1;if(d.qsec%10==0)save();if(d.qsec==60&&!d.quran){d.quran=1;save();prog()}qShow()}
 function quranP(d){return '<div style="margin:10px 0;padding:10px 12px;border-radius:14px;border:1px solid var(--bd)"><b>📖 Quran Reading</b><div>Time today: <b>'+fmt(d.qsec||0)+'</b> · Ayahs marked: <b>'+(d.ayat||0)+'</b></div><div>Total time since Day 1: <b>'+fmt(qAll('qsec'))+'</b> · Total ayahs: <b>'+qAll('ayat')+'</b></div></div>'}
 document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
 setInterval(qtick,1000);qShow();
@@ -497,7 +498,7 @@ function qLoad(){
   }).catch(function(){QX=null}).then(function(){qInit()});
 }
 function qS(n){return QX.surahs[n-1]}
-function qCont(){if(QX)qOpenF(S.qf.n,S.qf.a);else qOpen(S.q.s,S.q.a)}
+function qCont(){qRunning=true;qShow();if(QX)qOpenF(S.qf.n,S.qf.a);else qOpen(S.q.s,S.q.a)}
 function qBuildSelect(filter){
   if(!QX)return;
   var q=(filter||'').trim().toLowerCase();
