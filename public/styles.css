@@ -48,7 +48,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .gold:active{transform:translateY(7px);box-shadow:0 2px 0 #6e4a0e,0 6px 10px rgba(0,0,0,.35),inset 0 2px 4px #fff7d6}
 .rst{padding:5px 18px;font-size:12px;letter-spacing:2px;font-weight:700;color:#3a2a08;background:linear-gradient(#f3d786,#c99a2e);border:0;box-shadow:0 4px 0 #7a5410}
 .pstr{height:28px;margin:16px auto 0;max-width:340px;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#e8dcc2 62%,#b9a577) 0 0/28px 28px repeat-x}
-.card{margin:0;padding:20px;border-radius:24px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--bd);box-shadow:0 24px 40px -22px var(--sh),0 2px 0 var(--hi) inset;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
+.card{margin:0;padding:20px;border-radius:24px;background:var(--card);backdrop-filter:blur(14px);border:1px solid var(--bd);box-shadow:0 24px 40px -22px var(--sh),0 2px 0 var(--hi) inset}
 h2{font:700 25px Amiri,serif;color:var(--gold);margin:0 0 12px}.dh{font:700 17px Mukta,sans-serif;margin:16px 0 0;color:var(--ac)}
 h2:before{content:"✦ ";font-size:16px;color:var(--ac)}
 .mu{color:var(--mu);font-size:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}

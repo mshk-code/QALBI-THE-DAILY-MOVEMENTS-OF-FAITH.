@@ -334,9 +334,6 @@ var started=0;
 function startApp(){if(started)return;started=1;head();randTas();dayTas();qLoad();duas();chal();prog();jr();settings();prayers();fetchPrayerTimes(false);
 show((location.hash||'#today').slice(1)&&document.getElementById((location.hash||'#today').slice(1))?(location.hash||'#today').slice(1):'today');
 setInterval(tick,20000);tcInit();favRender();pdRender();ramRefresh();renderAcct()}
-if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
-document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('.card');if(!c||c.closest('#quran,#dua'))return;const r=c.getBoundingClientRect();c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*7+'deg');c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*7+'deg')});
-document.addEventListener('pointerout',e=>{const c=e.target.closest&&e.target.closest('.card');if(c&&!c.contains(e.relatedTarget)){c.style.setProperty('--rx','0deg');c.style.setProperty('--ry','0deg')}})}
 
 var lastAct=Date.now();['pointermove','keydown','scroll','touchstart','click'].forEach(function(e){addEventListener(e,function(){lastAct=Date.now()},{passive:true})});
 function fmt(s){s=Math.round(s);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+' h ':'')+(h||m?m+' min ':'')+r+' sec'}
